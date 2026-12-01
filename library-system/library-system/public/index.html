@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ห้องสมุดดิจิทัล</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#5b7fd6;--blue-d:#2f4a8f;--glass:rgba(70,100,200,.82);--cream:#fde9c9;--green:#a8e6a3;--purple:#8a90e6;--pink:#f4aab4;--yellow:#f7e48a;--ink:#1d2540;--paper:#fffdf8;--field:#c9cde0;--fine:#1d2540;
+--wood1:#3b2416;--wood2:#5a3a22;--shelf:#2a1a10;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(40,60,130,.85);--paper:#1f2438;--ink:#f1f3fb;--field:#aab0cc}}
+:root[data-theme="dark"]{--glass:rgba(40,60,130,.85);--paper:#1f2438;--ink:#f1f3fb;--field:#aab0cc}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Prompt,Sarabun,system-ui,sans-serif;color:var(--ink);
+background:
+linear-gradient(180deg,rgba(20,12,6,.35),rgba(20,12,6,.7)),
+repeating-linear-gradient(90deg,#6b3f26 0 14px,#2d4a6b 14px 22px,#8a5a34 22px 40px,#7a2e2e 40px 49px,#3f2a1c 49px 70px,#c9a46a 70px 76px,#4f3a5f 76px 96px),
+var(--shelf);
+background-attachment:fixed;display:flex;flex-direction:column;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--wood1);z-index:10}
+header{width:100%;max-width:980px;padding:14px 14px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);padding:8px;border-radius:20px}
+nav a{padding:9px 18px;border-radius:999px;background:var(--cream);color:#3b2a14;text-decoration:none;font-weight:500;font-size:15px}
+nav a.on{background:var(--blue);color:#fff}
+nav a.sm{background:#d4d4d8;font-size:13px;margin-left:auto}
+nav a.sm+a.sm{margin-left:0}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+main{width:100%;max-width:980px;padding:18px 14px 60px;flex:1}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 0 0 3px #fff;margin-bottom:14px}
+.title{display:inline-block;background:var(--glass);border:3px solid var(--yellow);color:#fff;padding:6px 26px;border-radius:8px;font-size:clamp(22px,4vw,34px);font-weight:600;margin:0 0 16px}
+.glass{background:var(--glass);border:3px solid var(--yellow);border-radius:18px;padding:22px;color:#fff;line-height:1.85;font-family:Sarabun,Prompt,sans-serif;font-size:18px}
+.glass.red{background:rgba(150,40,40,.85);border-color:#f6d5d5}
+.glass.blue{border-color:#e33}
+.paper{background:var(--paper);border-radius:22px;padding:22px}
+.paper h2{margin:0 0 4px;font-size:clamp(20px,3.4vw,30px)}
+.paper p.sub{margin:0 0 18px;opacity:.7;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.book{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cover{width:100%;max-width:170px;aspect-ratio:2/3;border-radius:6px;padding:14px 10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:center;box-shadow:6px 8px 0 rgba(0,0,0,.18),inset 6px 0 0 rgba(255,255,255,.18);position:relative}
+.cover b{font-size:17px;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.cover small{font-size:11px;opacity:.9}
+.heart{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;border:0;cursor:pointer;font-size:14px}
+.heart.on{color:#ff6b81}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pill{border:0;border-radius:999px;padding:8px 18px;font:500 14px Prompt,sans-serif;cursor:pointer;color:#16213e}
+.g{background:var(--green)}.p{background:var(--purple)}.y{background:var(--yellow)}.r{background:var(--pink)}
+.pill:disabled{opacity:.55;cursor:default}
+.menu{max-width:560px;margin:0 auto 26px;background:var(--glass);border:3px solid var(--ink);border-radius:30px;padding:24px;display:grid;gap:14px}
+.menu a{display:block;text-decoration:none;background:var(--blue-d);color:#fff;padding:15px 22px;border-radius:999px;font-size:19px;font-weight:500}
+.menu a:nth-child(even){margin-left:clamp(0px,12vw,90px)}
+.menu a:nth-child(odd){margin-right:clamp(0px,12vw,90px)}
+.menu a:hover{background:#243a73}
+.auth{max-width:420px;margin:30px auto;background:var(--blue);border:3px solid var(--ink);border-radius:36px;padding:26px;display:grid;gap:14px;justify-items:center}
+.avatar{width:84px;height:84px;border-radius:50%;background:#fff;overflow:hidden}
+.avatar svg{width:100%;height:100%}
+.auth input,.field{width:100%;border:0;background:var(--field);border-radius:999px;padding:13px 20px;font:500 17px Prompt,sans-serif;text-align:center;color:#2a2f45}
+.field.ta{border-radius:16px;text-align:left;min-height:140px;resize:vertical;font-family:Sarabun,Prompt}
+.auth .go{background:#fff;font-weight:600;font-size:17px;padding:10px 30px}
+.auth a{color:#fff;font-size:14px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.info{flex:1;min-width:240px;display:grid;gap:12px}
+.info .glass{padding:16px 20px}
+.msg{margin-top:16px;padding:12px 18px;border-radius:12px;background:var(--green);color:#16301a;font-weight:500}
+.big{font-size:clamp(20px,3vw,28px);padding:14px 34px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;border:0;border-radius:14px;padding:12px;font:600 18px Prompt;background:#fff3;color:#fff;cursor:pointer}
+.tabs button.on{background:#b04646;color:#fff}
+.q{background:#fffe;color:#222;border-radius:999px;padding:14px 22px;font-size:20px;margin-bottom:16px;display:inline-block}
+.pick{display:grid;gap:10px;margin:0 0 16px}
+.pick label{background:#fff9;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;color:#16213e;cursor:pointer;font-weight:500}
+.seg{display:flex;background:rgba(0,0,0,.2);border-radius:999px;padding:4px;gap:4px;width:100%}.seg button{flex:1;border:0;border-radius:999px;padding:8px;background:transparent;color:#fff;font:500 15px Prompt,sans-serif;cursor:pointer}.seg button.on{background:#fff;color:var(--blue-d)}.err{width:100%;color:#fff;background:#b02a3a;border-radius:10px;padding:6px 12px;font-size:14px;text-align:center}.err:empty{display:none}
+@media(prefers-reduced-motion:no-preference){nav a,.pill,.menu a,.cover,.heart,.glass,.auth input,.seg button,.tabs button,.pick label{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+nav a:hover{transform:translateY(-2px);background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}nav a.on:hover{background:var(--blue);color:#fff}
+.pill:hover:not(:disabled){transform:translateY(-2px) scale(1.05);box-shadow:0 6px 14px rgba(0,0,0,.3)}.pill:active:not(:disabled){transform:scale(.97)}
+.menu a:hover{transform:translateX(8px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.book:hover .cover{transform:translateY(-8px) rotate(-2deg);box-shadow:10px 16px 0 rgba(0,0,0,.2),inset 6px 0 0 rgba(255,255,255,.18)}
+.heart:hover{transform:scale(1.2)}.glass:hover{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.auth input:focus{box-shadow:0 0 0 4px rgba(247,228,138,.7)}.seg button:hover:not(.on){background:rgba(255,255,255,.25)}.tabs button:hover:not(.on){background:rgba(255,255,255,.35)}.pick label:hover{transform:translateX(6px);background:#fffd}}
+@media(max-width:560px){nav a{padding:8px 13px;font-size:14px}.menu a{margin:0!important}.glass{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){main>*{animation:in .25s ease-out}@keyframes in{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header><nav id="nav" aria-label="เมนูหลัก"></nav></header>
+<main id="app"></main>
+<script>
+var BOOKS=[
+{id:1,t:"เงาในแสงเทียน",a:"พิมพ์พิมล",c:"linear-gradient(160deg,#6fb4ea,#233a6b)",pub:"สถาพรบุ๊คส์",cat:"นวนิยาย / นิยายรัก",price:400},
+{id:2,t:"ดาบกุหลาบ",a:"มณีพิภุษา",c:"linear-gradient(160deg,#c43d4f,#3a1a3f)",pub:"แพรวสำนักพิมพ์",cat:"นวนิยาย / แฟนตาซี",price:350},
+{id:3,t:"ซ่อนเสียงในหมอก",a:"ภูมินทร์",c:"linear-gradient(160deg,#8a7a55,#1f2a22)",pub:"สนพ.ดอกหญ้า",cat:"ลึกลับ / สืบสวน",price:320},
+{id:4,t:"Sky Doctor",a:"ทีมกู้ภัยฟ้าใส",c:"linear-gradient(160deg,#4aa8e0,#e8553d)",pub:"นานมีบุ๊คส์",cat:"แพทย์ / ผจญภัย",price:380}];
+var S={user:null,reserved:{},fav:{},sent:false,paid:false,renewed:null,tab:"v"};
+var $=function(s){return document.querySelector(s)};
+function cover(b,heart){return '<div class="cover" style="background:'+b.c+'"><small>หนังสือแนะนำ</small><b>'+b.t+'</b><small>'+b.a+'</small>'+(heart?'<button class="heart'+(S.fav[b.id]?' on':'')+'" data-fav="'+b.id+'" aria-label="ถูกใจ">'+(S.fav[b.id]?'♥':'♡')+'</button>':'')+'</div>'}
+function bookCard(b,buy){return '<div class="book">'+cover(b,1)+'<div class="btns">'+(buy?'<button class="pill g" data-go="fine">ซื้อ</button>':'')+'<button class="pill p" data-res="'+b.id+'"'+(S.reserved[b.id]?' disabled':'')+'>'+(S.reserved[b.id]?'จองแล้ว':'จอง')+'</button></div></div>'}
+function back(){return '<button class="back" data-go="home" aria-label="ย้อนกลับ">←</button>'}
+var avatar='<div class="avatar"><svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="20" fill="#111"/><path d="M12 100c0-26 16-40 38-40s38 14 38 40z" fill="#111"/></svg></div>';
+var V={
+login:function(){var em=S.lm=="e";return '<div class="auth">'+avatar+'<div class="seg"><button data-lm="u" class="'+(em?'':'on')+'">Username</button><button data-lm="e" class="'+(em?'on':'')+'">E-mail</button></div><input id="u" type="'+(em?'email':'text')+'" placeholder="'+(em?'e-mail':'username')+'" aria-label="'+(em?'e-mail':'username')+'" autocomplete="'+(em?'email':'username')+'"><input id="p" type="password" placeholder="password" aria-label="password"><div class="err" id="le" role="alert"></div><button class="pill go" id="login">Login</button><a href="#register">สมัครสมาชิก</a></div>'},
+register:function(){return '<div class="auth">'+avatar+'<input id="u" placeholder="username" aria-label="username"><input id="e" type="email" placeholder="e-mail" aria-label="e-mail"><input id="p" type="password" placeholder="password" aria-label="password"><button class="pill go" id="reg">สมัครสมาชิก</button><a href="#login">มีบัญชีแล้ว? เข้าสู่ระบบ</a></div>'},
+home:function(){return '<div class="menu"><a href="#reserve">จองหนังสือ 📖</a><a href="#renew">ต่ออายุหนังสือ</a><a href="#fine">ชำระค่าปรับ</a><a href="#feedback">ส่งความคิดเห็น</a></div><div class="paper"><h2>New Arrival</h2><p class="sub">หนังสือออกใหม่ ลองอ่านกันหรือยัง?</p><div class="grid">'+BOOKS.map(function(b){return bookCard(b,1)}).join('')+'</div></div>'},
+about:function(){var m=S.tab=="m";return back()+'<br><div class="tabs" role="tablist"><button class="'+(m?'':'on')+'" data-tab="v">วิสัยทัศน์</button><button class="'+(m?'on':'')+'" data-tab="m">พันธกิจ</button></div><div class="glass red">'+(m?'1. รวบรวมหนังสือ เอกสาร และสื่อการเรียนรู้หลายรูปแบบไว้ในที่เดียว<br>2. ให้บริการยืม จอง และต่ออายุออนไลน์ได้ตลอด 24 ชั่วโมง<br>3. คัดสรรหนังสือใหม่และหนังสือแนะนำทุกสัปดาห์<br>4. รับฟังความคิดเห็นเพื่อพัฒนาบริการอย่างต่อเนื่อง':'มุ่งมั่นเป็นห้องสมุดดิจิทัลที่ทุกคนเข้าถึงได้ ครบถ้วน และใช้งานง่ายที่สุด เพื่อให้ผู้ใช้เชื่อมั่นไว้วางใจ และนึกถึงเป็นอันดับแรกเมื่อต้องการค้นคว้า อ่าน และเรียนรู้ในทุกที่ ทุกเวลา')+'</div>'},
+history:function(){return back()+'<h1 class="title">ประวัติของห้องสมุด</h1><div class="glass blue">ห้องสมุดดิจิทัลก่อตั้งขึ้นเมื่อปี พ.ศ. 2562 โดยมีวัตถุประสงค์เพื่อให้ทุกคนเข้าถึงความรู้ได้ง่ายขึ้น<br>เริ่มต้นจากห้องสมุดขนาดเล็กในท้องถิ่น และได้รับการตอบรับอย่างดีจากผู้ใช้<br>ต่อมาได้ขยายบริการสู่ระบบออนไลน์ เพื่ออำนวยความสะดวกให้สมาชิกจอง ยืม และต่ออายุหนังสือได้ทุกที่ทุกเวลา<br>ปัจจุบันเราคัดสรรหนังสือคุณภาพสูงจากสำนักพิมพ์ชั้นนำ พร้อมให้บริการที่รวดเร็วและใส่ใจ</div>'},
+reserve:function(){return back()+'<h1 class="title">จองหนังสือ</h1><div class="paper"><h2>หนังสือฮ็อตฮิตสัปดาห์นี้</h2><p class="sub">กดจองได้เลย รับหนังสือที่ห้องสมุดภายใน 3 วัน</p><div class="grid">'+BOOKS.map(function(b){return bookCard(b,0)}).join('')+'</div></div>'},
+renew:function(){var list=BOOKS.filter(function(b){return S.reserved[b.id]});if(!list.length)list=[BOOKS[1]];
+return back()+'<h1 class="title">ต่ออายุหนังสือ</h1><div class="row"><div>'+cover(list[0],1)+'</div><div class="info"><div class="q">เลือกหนังสือที่ต้องการต่ออายุ</div><div class="pick" role="radiogroup">'+list.map(function(b,i){return '<label><input type="radio" name="rn" value="'+b.id+'"'+(i==0?' checked':'')+'>'+b.t+' – '+b.a+'</label>'}).join('')+'</div><div class="btns" style="justify-content:flex-start"><button class="pill g big" id="ok">ยืนยัน</button><button class="pill r big" data-go="home">ยกเลิกการต่อ</button></div>'+(S.renewed?'<div class="msg">ต่ออายุ “'+S.renewed+'” แล้ว ครบกำหนดใหม่ในอีก 14 วัน</div>':'')+'</div></div>'},
+fine:function(){var b=BOOKS[0];return back()+'<h1 class="title">ชำระค่าปรับ</h1><div class="row"><div>'+cover(b,1)+'</div><div class="info"><div class="glass">โดย : '+b.a+'<br>สำนักพิมพ์ : '+b.pub+'<br>หมวดหมู่ : '+b.cat+'</div>'+(S.paid?'<div class="msg">ชำระเงินแล้ว ขอบคุณที่ใช้บริการ</div>':'<button class="pill g big" id="pay">ชำระ '+b.price+' บาท</button>')+'</div></div>'},
+feedback:function(){return back()+'<h1 class="title">ส่งความคิดเห็น</h1><div class="glass"><p style="margin-top:0">เพราะเราเชื่อว่าความรู้เป็นสิ่งสำคัญที่ทุกคนควรเข้าถึงได้ บอกเราได้เลยว่าอยากให้ห้องสมุดดีขึ้นอย่างไร</p>'+(S.sent?'<div class="msg">ส่งความคิดเห็นแล้ว ขอบคุณค่ะ</div>':'<textarea class="field ta" id="fb" aria-label="ความคิดเห็น" placeholder="พิมพ์ความคิดเห็นของคุณที่นี่"></textarea><p><button class="pill y big" id="send">ส่งความคิดเห็น</button></p>')+'</div>'}
+};
+function nav(r){var l=[["home","หน้าเมนูหลัก"],["about","เกี่ยวกับเรา"],["history","ประวัติ"]];
+var h=l.map(function(x){return '<a href="#'+x[0]+'"'+(r==x[0]?' class="on" aria-current="page"':'')+'>'+x[1]+'</a>'}).join('');
+h+=S.user?'<a class="sm" href="#home" id="out">ออกจากระบบ ('+S.user+')</a>':'<a class="sm'+(r=="login"?' on':'')+'" href="#login">เข้าสู่ระบบ</a><a class="sm'+(r=="register"?' on':'')+'" href="#register">สมัครใหม่</a>';
+$("#nav").innerHTML=h}
+function render(){var r=location.hash.slice(1);if(!V[r])r=S.user?"home":"login";nav(r);$("#app").innerHTML=V[r]();document.title="ห้องสมุดดิจิทัล"}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go],[data-res],[data-fav],[data-tab],[data-lm],#login,#reg,#ok,#pay,#send,#out");if(!t)return;
+if(t.dataset.go){location.hash=t.dataset.go;return}
+if(t.dataset.res){S.reserved[t.dataset.res]=1}
+else if(t.dataset.fav){S.fav[t.dataset.fav]=!S.fav[t.dataset.fav]}
+else if(t.dataset.tab){S.tab=t.dataset.tab}
+else if(t.dataset.lm){S.lm=t.dataset.lm}
+else if(t.id=="login"||t.id=="reg"){var u=$("#u").value.trim();if(t.id=="login"&&S.lm=="e"&&!/^\S+@\S+\.\S+$/.test(u)){$("#le").textContent="กรอกอีเมลให้ถูกต้อง เช่น name@mail.com";$("#u").focus();return}if(!u){$("#u").focus();return}S.user=u.split("@")[0];location.hash="home";return}
+else if(t.id=="ok"){var c=document.querySelector('input[name=rn]:checked');var b=BOOKS.filter(function(x){return x.id==c.value})[0];S.renewed=b.t}
+else if(t.id=="pay"){S.paid=true}
+else if(t.id=="send"){if(!$("#fb").value.trim()){$("#fb").focus();return}S.sent=true}
+else if(t.id=="out"){S.user=null}
+render()});
+window.addEventListener("hashchange",render);render();
+</script>
+<script src="js/library-client.js"></script>
+</body>
+</html>

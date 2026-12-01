@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผู้ดูแลระบบ – ห้องสมุดดิจิทัล</title>
+<style>
+:root{--bg:#f4f5fa;--card:#fff;--ink:#1d2540;--blue:#2f4a8f;--line:#d9dcea;--red:#b02a3a}
+@media (prefers-color-scheme:dark){:root{--bg:#161a2b;--card:#1f2438;--ink:#f1f3fb;--line:#394063;--blue:#7d97e6}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Prompt,Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+.wrap{max-width:1100px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font-size:22px;margin:0 0 14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer}
+button.on,button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.del{color:var(--red);border-color:var(--red)}
+.sp{flex:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;white-space:nowrap}
+td.wrap-t{white-space:normal;min-width:220px}
+input,select{font:inherit;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;margin:10px 0 4px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.err{color:var(--red);margin:10px 0 0;min-height:1.2em;font-size:14px}
+.login{max-width:340px;margin:60px auto}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<dialog id="dlg"></dialog>
+<script>
+(function () {
+  'use strict';
+  var API = (location.protocol === 'file:' ? 'http://localhost:3000' : '') + '/api';
+  var TKEY = 'library.admin.token';
+  var token = null; try { token = sessionStorage.getItem(TKEY); } catch (e) {}
+
+  // field: k=key, l=label, t=type, req, only='c' (create only) | 'e' (edit only), opts=select options
+  var RES = {
+    books: { label: 'หนังสือ', path: '/books', create: true,
+      cols: ['id', 'title', 'author', 'publisher', 'category', 'price', 'copies', 'available'],
+      fields: [{ k: 'title', l: 'ชื่อหนังสือ', req: 1 }, { k: 'author', l: 'ผู้แต่ง', req: 1 }, { k: 'publisher', l: 'สำนักพิมพ์' }, { k: 'category', l: 'หมวดหมู่' },
+        { k: 'price', l: 'ราคา (บาท)', t: 'number' }, { k: 'copies', l: 'จำนวนเล่ม', t: 'number' }, { k: 'cover', l: 'สีปก (CSS gradient)' }] },
+    reservations: { label: 'การจอง', path: '/reservations', create: true,
+      cols: ['id', 'username', 'title', 'status', 'reserved_at', 'pickup_deadline', 'due_date', 'renew_count'],
+      fields: [{ k: 'user_id', l: 'รหัสผู้ใช้', t: 'number', req: 1, only: 'c' }, { k: 'book_id', l: 'รหัสหนังสือ', t: 'number', req: 1, only: 'c' },
+        { k: 'status', l: 'สถานะ', t: 'select', opts: ['reserved', 'picked_up', 'returned', 'cancelled'], only: 'e' },
+        { k: 'pickup_deadline', l: 'วันรับหนังสือ (ISO)', only: 'e' }, { k: 'due_date', l: 'วันครบกำหนด (ISO)', only: 'e' }] },
+    fines: { label: 'ค่าปรับ', path: '/fines', create: true,
+      cols: ['id', 'username', 'title', 'amount', 'status', 'created_at', 'paid_at'],
+      fields: [{ k: 'user_id', l: 'รหัสผู้ใช้', t: 'number', req: 1, only: 'c' }, { k: 'book_id', l: 'รหัสหนังสือ', t: 'number', req: 1, only: 'c' },
+        { k: 'amount', l: 'จำนวนเงิน', t: 'number', req: 1 }, { k: 'status', l: 'สถานะ', t: 'select', opts: ['unpaid', 'paid'], only: 'e' }] },
+    feedback: { label: 'ความคิดเห็น', path: '/feedback', create: false,
+      cols: ['id', 'username', 'message', 'status', 'created_at'],
+      fields: [{ k: 'status', l: 'สถานะ', t: 'select', opts: ['new', 'read', 'resolved'] }, { k: 'message', l: 'ข้อความ' }] },
+    users: { label: 'ผู้ใช้', path: '/users', create: true,
+      cols: ['id', 'username', 'email', 'role', 'created_at'],
+      fields: [{ k: 'username', l: 'ชื่อผู้ใช้', req: 1 }, { k: 'email', l: 'อีเมล', t: 'email', req: 1 },
+        { k: 'password', l: 'รหัสผ่าน (เว้นว่างเพื่อไม่เปลี่ยน)', t: 'password' }, { k: 'role', l: 'สิทธิ์', t: 'select', opts: ['member', 'admin'] }] },
+  };
+  var cur = 'books', rows = [];
+
+  // all DOM is built with textContent (never innerHTML) so user-submitted text cannot inject markup
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { e.addEventListener(ev, attrs.on[ev]); }); else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function api(method, path, body) {
+    var o = { method: method, headers: {} };
+    if (body !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    if (token) o.headers.Authorization = 'Bearer ' + token;
+    return fetch(API + path, o).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (r.ok) return d;
+        var e = new Error((d && d.error && d.error.message) || 'เกิดข้อผิดพลาด'); e.status = r.status; throw e;
+      });
+    });
+  }
+  var root = document.getElementById('root'), dlg = document.getElementById('dlg');
+
+  function loginView() {
+    var err = h('div', { 'class': 'err', role: 'alert' });
+    var u = h('input', { placeholder: 'username หรือ e-mail', autocomplete: 'username' });
+    var p = h('input', { type: 'password', placeholder: 'password', autocomplete: 'current-password' });
+    function go() {
+      api('POST', '/auth/login', { login: u.value, password: p.value }).then(function (d) {
+        if (d.user.role !== 'admin') { err.textContent = 'บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ'; return; }
+        token = d.token; try { sessionStorage.setItem(TKEY, token); } catch (e) {}
+        show();
+      }).catch(function (e) { err.textContent = e.message; });
+    }
+    p.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    root.replaceChildren(h('div', { 'class': 'card login' }, [h('h1', { text: 'ผู้ดูแลระบบห้องสมุด' }), u, h('div', { style: 'height:8px' }), p, err, h('button', { 'class': 'pri', text: 'เข้าสู่ระบบ', on: { click: go } })]));
+  }
+
+  function fmt(v) { return v == null ? '' : /^\d{4}-\d\d-\d\dT/.test(v) ? String(v).slice(0, 16).replace('T', ' ') : String(v); }
+
+  function show() {
+    var cfg = RES[cur];
+    var tabs = Object.keys(RES).map(function (k) { return h('button', { 'class': k === cur ? 'on' : '', text: RES[k].label, on: { click: function () { cur = k; show(); } } }); });
+    var bar = h('div', { 'class': 'bar' }, tabs.concat([h('span', { 'class': 'sp' }),
+      cfg.create ? h('button', { 'class': 'pri', text: '+ เพิ่ม', on: { click: function () { form(null); } } }) : null,
+      h('button', { text: 'ออกจากระบบ', on: { click: function () { api('POST', '/auth/logout', {}).catch(function () {}); token = null; try { sessionStorage.removeItem(TKEY); } catch (e) {} loginView(); } } })]));
+    var msg = h('div', { 'class': 'err', role: 'alert' });
+    var box = h('div', { 'class': 'scroll' });
+    root.replaceChildren(h('div', { 'class': 'card' }, [h('h1', { text: 'จัดการข้อมูล – ' + cfg.label }), bar, msg, box]));
+    api('GET', cfg.path).then(function (d) {
+      rows = d;
+      var thead = h('tr', {}, cfg.cols.map(function (c) { return h('th', { text: c }); }).concat([h('th')]));
+      var trs = rows.map(function (r) {
+        var acts = h('td', {}, [h('button', { text: 'แก้ไข', on: { click: function () { form(r); } } }), document.createTextNode(' '),
+          h('button', { 'class': 'del', text: 'ลบ', on: { click: function () { if (confirm('ลบรายการ #' + r.id + ' ?')) api('DELETE', cfg.path + '/' + r.id).then(show).catch(function (e) { msg.textContent = e.message; }); } } })]);
+        return h('tr', {}, cfg.cols.map(function (c) { return h('td', { 'class': c === 'message' ? 'wrap-t' : '', text: fmt(r[c]) }); }).concat([acts]));
+      });
+      box.replaceChildren(h('table', {}, [h('thead', {}, [thead]), h('tbody', {}, trs)]));
+    }).catch(function (e) { if (e.status === 401 || e.status === 403) { token = null; loginView(); } else msg.textContent = e.message; });
+  }
+
+  function form(row) {
+    var cfg = RES[cur], inputs = {}, err = h('div', { 'class': 'err', role: 'alert' });
+    var kids = [h('h1', { text: (row ? 'แก้ไข' : 'เพิ่ม') + cfg.label })];
+    cfg.fields.forEach(function (f) {
+      if (f.only === (row ? 'c' : 'e')) return;
+      var el = f.t === 'select' ? h('select', {}, f.opts.map(function (o) { return h('option', { value: o, text: o }); })) : h('input', { type: f.t || 'text' });
+      if (row && f.t !== 'password' && row[f.k] != null) el.value = row[f.k];
+      inputs[f.k] = el;
+      kids.push(h('label', { text: f.l + (f.req ? ' *' : '') }), el);
+    });
+    function save() {
+      var body = {};
+      cfg.fields.forEach(function (f) {
+        var el = inputs[f.k]; if (!el) return;
+        var v = el.value.trim ? el.value.trim() : el.value;
+        if (v === '' && f.t !== 'select') return; // blank = leave out (not sent)
+        body[f.k] = v;
+      });
+      (row ? api('PUT', cfg.path + '/' + row.id, body) : api('POST', cfg.path, body))
+        .then(function () { dlg.close(); show(); }).catch(function (e) { err.textContent = e.message; });
+    }
+    kids.push(err, h('div', { 'class': 'bar', style: 'margin-top:14px' }, [h('button', { 'class': 'pri', text: 'บันทึก', on: { click: save } }), h('button', { text: 'ยกเลิก', on: { click: function () { dlg.close(); } } })]));
+    dlg.replaceChildren.apply(dlg, kids);
+    dlg.showModal();
+  }
+
+  if (token) show(); else loginView();
+})();
+</script>
+</body>
+</html>

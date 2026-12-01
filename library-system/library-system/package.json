@@ -1,0 +1,22 @@
+{
+  "name": "digital-library-system",
+  "version": "1.0.0",
+  "description": "Database + REST API for the Digital Library (ห้องสมุดดิจิทัล) website",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
